@@ -85,6 +85,8 @@ SUCCESS!
 ```
 
 After successful transfer Node gets restarted with new firmware.
-Note: It is responsibility of application to call ``` C
-CheckForWirelessHEX(radio, NULL, true);```
-to handle request for update of firmware.
+Note: It is responsibility of application to call 
+```C
+CheckForWirelessHEX(radio, NULL, true);
+```
+that handles incoming requests for firmware update.

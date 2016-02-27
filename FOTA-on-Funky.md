@@ -55,3 +55,36 @@ This generates my.hex.padded.hex that is ready for FOTA.
  *    -t id of target node
  *    -s serial port of Gateway
  *    -f padded hexfile prefixed with length
+
+Expected output of python script
+```
+TO:123
+Moteino: [TO:123:OK]
+TARGET SET OK
+File found, passing to Moteino...
+FLX?
+
+FLX?
+
+Moteino: [FLX?OK]
+HANDSHAKE OK!
+TX > FLX:0:100000000C94E2000C940A010C940A010C940A016D
+Moteino: FLX:0:OK
+TX > FLX:1:100010000C940A010C940A010C940A010C940A0134
+Moteino: FLX:1:OK
+TX > FLX:2:100020000C940A010C940A010C9466060C94F804D2
+Moteino: FLX:2:OK
+....
+TX > FLX:277:10114A0000000000000000FC0643072607360712CD
+Moteino: FLX:277:OK
+TX > FLX:278:04115A000723070060
+Moteino: FLX:278:OK
+Moteino: [FLX?OK]
+HANDSHAKE OK!
+SUCCESS!
+```
+
+After successful transfer Node gets restarted with new firmware.
+Note: It is responsibility of application to call ``` C
+CheckForWirelessHEX(radio, NULL, true);```
+to handle request for update of firmware.

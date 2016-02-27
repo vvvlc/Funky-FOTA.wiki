@@ -23,6 +23,35 @@ In case you have different address than ```0x70ac```, you have to modify [Wirele
 ``` C
 #define SLLOCJMP ((do_spm_t)(0x70ac>>1))
 ```
-### install [RFM69](https://github.com/vvvlc/Funky-FOTA/tree/master/libraries/RFM69-1472d9d4750abc83184ee642713afb046e7a288a) and [WirelessPrograming libraries](https://github.com/vvvlc/Funky-FOTA/tree/master/libraries/WirelessProgramming-522a88e3559338d2bf10e04d0db0405377e74854) in your Arduino IDE
-### compile and upload example for RFM69 - [WirelessProgramming_gateway](https://github.com/vvvlc/Funky-FOTA/blob/master/libraries/RFM69-1472d9d4750abc83184ee642713afb046e7a288a/Examples/WirelessProgramming_gateway/WirelessProgramming_gateway.ino) into Funky that does not have modified Caterina. This Funky serves as gateway.
 
+### Install RFM69 and WirelessPrograming libraries
+Copy [RFM69](https://github.com/vvvlc/Funky-FOTA/tree/master/libraries/RFM69-1472d9d4750abc83184ee642713afb046e7a288a) and [WirelessPrograming libraries](https://github.com/vvvlc/Funky-FOTA/tree/master/libraries/WirelessProgramming-522a88e3559338d2bf10e04d0db0405377e74854) in your Arduino Library folder. For details see [how to install libraries - Manual installation](https://www.arduino.cc/en/Guide/Libraries)  
+
+### Setup Funky as Gateway
+Compile and upload example for RFM69 - [WirelessProgramming_gateway](https://github.com/vvvlc/Funky-FOTA/blob/master/libraries/RFM69-1472d9d4750abc83184ee642713afb046e7a288a/Examples/WirelessProgramming_gateway/WirelessProgramming_gateway.ino) into Funky that does not have modified Caterina. From now on this Funky serves as gateway you need to identify its serial port.
+
+### Setup Funky as Node
+Upload RFM69 - [WirelessProgramming_node](https://github.com/vvvlc/Funky-FOTA/blob/master/libraries/RFM69-1472d9d4750abc83184ee642713afb046e7a288a/Examples/WirelessProgramming_node/WirelessProgramming_node.ino) example to the second Funky that contains modified Catarina.
+
+From now on this second Funky can receive request to upload new firmware.
+
+Node firmware
+* communicates via Serial1 @ 9600 baud rate (you can change it via ```#define SerialX Serial1```) 
+* d - displays content of internal flash on certain addresses ```0x0000```, ```0x3800``` and ```0x3870```
+* R - shows RFM69 registers
+
+### FOTA 
+1. Modify [WirelessProgramming_node](https://github.com/vvvlc/Funky-FOTA/blob/master/libraries/RFM69-1472d9d4750abc83184ee642713afb046e7a288a/Examples/WirelessProgramming_node/WirelessProgramming_node.ino) or use any sketch as example. Pay attention to its size that must be less than 14334B!!!
+1. Find location of HEX file and prepare it for FOTA by [prepareFotaHEX.sh](https://github.com/vvvlc/Funky-FOTA/blob/master/libraries/WirelessProgramming-522a88e3559338d2bf10e04d0db0405377e74854/prepareFotaHEX.sh).
+```
+./prepareFotaHEX.sh my.hex
+```
+This generates my.hex.padded.hex that is ready for FOTA.
+3. Send it to noda via Gateway
+```
+./WirelessProgramming.py -d -t 123 -s /dev/ttyACM0 -f my.hex.padded.hex
+```
+ *    -d debug (more messages)
+ *    -t id of target node
+ *    -s serial port of Gateway
+ *    -f padded hexfile prefixed with length
